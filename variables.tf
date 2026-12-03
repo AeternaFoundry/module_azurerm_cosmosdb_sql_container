@@ -87,6 +87,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.cosmosdb_sql_containers : (
+        length(v.name) >= 1 && length(v.name) <= 255
+      )
+    ])
+    error_message = "must be between 1 and 255 characters"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cosmosdb_sql_containers : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -111,6 +119,30 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.cosmosdb_sql_containers : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cosmosdb_sql_containers : (
+        can(regex("^[-a-z0-9]{3,50}$", v.account_name))
+      )
+    ])
+    error_message = "[from validate.CosmosAccountName: must match ^[-a-z0-9]{3,50}$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cosmosdb_sql_containers : (
+        length(v.database_name) >= 1 && length(v.database_name) <= 255
+      )
+    ])
+    error_message = "must be between 1 and 255 characters"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cosmosdb_sql_containers : (
         alltrue([for x in v.partition_key_paths : length(x) > 0])
       )
     ])
@@ -119,10 +151,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.cosmosdb_sql_containers : (
+        v.partition_key_kind == null || (contains(["Hash", "MultiHash"], v.partition_key_kind))
+      )
+    ])
+    error_message = "must be one of: Hash, MultiHash"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cosmosdb_sql_containers : (
         v.partition_key_version == null || (v.partition_key_version >= 1 && v.partition_key_version <= 2)
       )
     ])
     error_message = "must be between 1 and 2"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cosmosdb_sql_containers : (
+        v.conflict_resolution_policy == null || (contains(["Custom", "LastWriterWins"], v.conflict_resolution_policy.mode))
+      )
+    ])
+    error_message = "must be one of: Custom, LastWriterWins"
   }
   validation {
     condition = alltrue([
@@ -139,6 +187,22 @@ EOT
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cosmosdb_sql_containers : (
+        v.throughput == null || ((v.throughput >= 400) && ((v.throughput % 100) == 0))
+      )
+    ])
+    error_message = "all of: must be at least 400; must be divisible by 100"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cosmosdb_sql_containers : (
+        v.autoscale_settings == null || (v.autoscale_settings.max_throughput == null || ((v.autoscale_settings.max_throughput >= 1000) && ((v.autoscale_settings.max_throughput % 1000) == 0)))
+      )
+    ])
+    error_message = "all of: must be at least 1000; must be divisible by 1000"
   }
   validation {
     condition = alltrue([
@@ -167,6 +231,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.cosmosdb_sql_containers : (
+        v.indexing_policy == null || (v.indexing_policy.indexing_mode == null || (contains(["consistent", "none"], v.indexing_policy.indexing_mode)))
+      )
+    ])
+    error_message = "must be one of: consistent, none"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cosmosdb_sql_containers : (
         v.indexing_policy == null || (v.indexing_policy.included_path == null || alltrue([for item in v.indexing_policy.included_path : (length(item.path) > 0)]))
       )
     ])
@@ -191,11 +263,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.cosmosdb_sql_containers : (
+        v.indexing_policy == null || (v.indexing_policy.composite_index == null || alltrue([for item in v.indexing_policy.composite_index : (alltrue([for item in item.index : (contains([for v in ["ascending", "descending"] : lower(v)], lower(item.order)))]))]))
+      )
+    ])
+    error_message = "must be one of: ascending, descending"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cosmosdb_sql_containers : (
         v.indexing_policy == null || (v.indexing_policy.spatial_index == null || alltrue([for item in v.indexing_policy.spatial_index : (length(item.path) > 0)]))
       )
     ])
     error_message = "must not be empty"
   }
-  # Note: 10 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
