@@ -65,6 +65,16 @@ resource "azurerm_cosmosdb_sql_container" "cosmosdb_sql_containers" {
     }
   }
 
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
+
   dynamic "unique_key" {
     for_each = each.value.unique_key != null ? each.value.unique_key : []
     content {
