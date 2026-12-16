@@ -165,7 +165,7 @@ EOT
         v.partition_key_kind == null || (contains(["Hash", "MultiHash"], v.partition_key_kind))
       )
     ])
-    error_message = "must be one of: Hash, MultiHash"
+    error_message = "must be one of: \"Hash\", \"MultiHash\""
   }
   validation {
     condition = alltrue([
@@ -181,7 +181,7 @@ EOT
         v.conflict_resolution_policy == null || (contains(["Custom", "LastWriterWins"], v.conflict_resolution_policy.mode))
       )
     ])
-    error_message = "must be one of: Custom, LastWriterWins"
+    error_message = "must be one of: \"Custom\", \"LastWriterWins\""
   }
   validation {
     condition = alltrue([
@@ -245,7 +245,7 @@ EOT
         v.indexing_policy == null || (v.indexing_policy.indexing_mode == null || (contains(["consistent", "none"], v.indexing_policy.indexing_mode)))
       )
     ])
-    error_message = "must be one of: consistent, none"
+    error_message = "must be one of: \"consistent\", \"none\""
   }
   validation {
     condition = alltrue([
@@ -277,7 +277,7 @@ EOT
         v.indexing_policy == null || (v.indexing_policy.composite_index == null || alltrue([for item in v.indexing_policy.composite_index : (alltrue([for item in item.index : (contains([for v in ["ascending", "descending"] : lower(v)], lower(item.order)))]))]))
       )
     ])
-    error_message = "must be one of: ascending, descending"
+    error_message = "must be one of: \"ascending\", \"descending\""
   }
   validation {
     condition = alltrue([
