@@ -141,7 +141,7 @@ EOT
         can(regex("^[-a-z0-9]{3,50}$", v.account_name))
       )
     ])
-    error_message = "[from validate.CosmosAccountName: must match ^[-a-z0-9]{3,50}$]"
+    error_message = "must be 3 - 50 characters long, and contain only letters, numbers and hyphens"
   }
   validation {
     condition = alltrue([
